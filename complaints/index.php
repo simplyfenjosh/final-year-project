@@ -6,7 +6,8 @@ page_header('Home', 'index.php');
 ?>
 <section class="hero">
   <div>
-    <h1>Every complaint and request gets an owner and a deadline.</h1>
+    <h1>Welcome to the KIU CRMS Where 
+      Every complaint and request gets an owner and a deadline.</h1>
     <p class="lead">Send your case to the right KIU office, get a reference number, and follow it until it is solved. If nobody responds in time, the system moves your case up to the next level on its own.</p>
     <?php if ($user): ?>
       <div class="row">

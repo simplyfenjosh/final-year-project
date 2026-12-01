@@ -54,7 +54,7 @@ The general `admin` role retains access to all dashboards. A user admin cannot c
 
 ## Vice Chancellor dashboard
 
-For an existing installation, make sure an active account for `vc@kiu.test` exists, then run `database/migrations/2026_11_01_vice_chancellor.sql` once in phpMyAdmin. It adds the `vice_chancellor` role, creates the staff-message table, and assigns that account to the role. The Vice Chancellor dashboard provides school-wide case statistics, trend summaries and recommendations, plus a staff directory and direct messages with officers. The role is read-only for cases and cannot view or act on individual cases. Demo accounts use the password listed above; change it before real use.
+For an existing installation, make sure an active account for `vc@kiu.test` exists, then run `database/migrations/2026_11_01_vice_chancellor.sql` once in phpMyAdmin. It adds the `vice_chancellor` role, creates the staff-message table, and assigns that account to the role. The Vice Chancellor dashboard provides school-wide case statistics, the last-14-days submission chart, case status and escalation-level charts, slow-office response metrics, recommendations, a staff directory, and direct messages with officers. The role is read-only for cases and cannot view or act on individual cases. Demo accounts use the password listed above; change it before real use.
 
 
 ## Show the escalation to your panel in two minutes

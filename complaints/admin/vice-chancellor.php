@@ -11,15 +11,12 @@ $unassigned = (int)scalar("SELECT COUNT(*) FROM cases WHERE $open AND assigned_t
 $resolved = (int)scalar("SELECT COUNT(*) FROM cases WHERE status IN ('Resolved','Closed')");
 $avgFirstResponse = scalar('SELECT AVG(TIMESTAMPDIFF(SECOND, created_at, first_response_at)) FROM cases WHERE first_response_at IS NOT NULL');
 $avgRating = scalar('SELECT AVG(rating) FROM cases WHERE rating IS NOT NULL');
+$caseOverview = case_dashboard_data();
 
-$byStatus = db()->query('SELECT status, COUNT(*) total FROM cases GROUP BY status ORDER BY total DESC')->fetchAll();
 $byCategory = db()->query(
     "SELECT cat.name, COUNT(*) total, SUM(c.status IN ('Submitted','In Progress','Reopened')) open_total
      FROM cases c JOIN categories cat ON cat.id = c.category_id
      GROUP BY cat.id, cat.name ORDER BY total DESC LIMIT 10"
-)->fetchAll();
-$byLevel = db()->query(
-    "SELECT current_level, COUNT(*) total FROM cases WHERE $open GROUP BY current_level ORDER BY current_level"
 )->fetchAll();
 $officers = db()->query(
     "SELECT u.id, u.full_name, u.email, u.officer_level, c.name category_name,
@@ -49,7 +46,10 @@ if (!$recommendations) {
 
 page_header('Vice Chancellor dashboard', 'admin/vice-chancellor.php');
 ?>
-<h1>Vice Chancellor dashboard</h1>
+<div class="row" style="justify-content:space-between">
+  <h1>Vice Chancellor dashboard</h1>
+  <button class="button secondary no-print" type="button" data-print-page>Print dashboard</button>
+</div>
 <p class="muted">A school-wide overview of complaint and request trends. This dashboard is read-only for cases; contact officers through staff messages.</p>
 
 <div class="stats">
@@ -75,29 +75,9 @@ page_header('Vice Chancellor dashboard', 'admin/vice-chancellor.php');
   </ul>
 </section>
 
+<?php require __DIR__ . '/_case-overview.php'; ?>
+
 <div class="two-col section-gap">
-  <section class="panel">
-    <h2>Cases by status</h2>
-    <?php if (!$byStatus): ?><p class="muted">No cases have been submitted.</p><?php else: ?>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Status</th><th class="right">Cases</th></tr></thead>
-        <tbody><?php foreach ($byStatus as $row): ?>
-          <tr><td><?= e($row['status']) ?></td><td class="right"><?= (int)$row['total'] ?></td></tr>
-        <?php endforeach; ?></tbody>
-      </table></div>
-    <?php endif; ?>
-  </section>
-  <section class="panel">
-    <h2>Open cases by escalation level</h2>
-    <?php if (!$byLevel): ?><p class="muted">No cases are currently open.</p><?php else: ?>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Level</th><th class="right">Open cases</th></tr></thead>
-        <tbody><?php foreach ($byLevel as $row): ?>
-          <tr><td>Level <?= (int)$row['current_level'] ?></td><td class="right"><?= (int)$row['total'] ?></td></tr>
-        <?php endforeach; ?></tbody>
-      </table></div>
-    <?php endif; ?>
-  </section>
   <section class="panel">
     <h2>Cases by category</h2>
     <?php if (!$byCategory): ?><p class="muted">No category data yet.</p><?php else: ?>

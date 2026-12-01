@@ -217,6 +217,18 @@ function status_badge(string $s): string
     return '<span class="badge status-' . e(strtolower(str_replace(' ', '-', $s))) . '">' . e($s) . '</span>';
 }
 
+function submitter_case_status_badge(array $case): string
+{
+    if ($case['status'] !== 'Closed') {
+        return status_badge($case['status']);
+    }
+
+    $label = $case['rating'] !== null
+        ? 'Closed — confirmed as solved'
+        : 'Closed — not confirmed as solved';
+    return '<span class="badge status-closed">' . e($label) . '</span>';
+}
+
 /* ---------- App state (small key/value store) ---------- */
 
 function state_get(string $key): ?string
@@ -441,8 +453,8 @@ function page_header(string $title, string $current = ''): void
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="<?= e(url('assets/style.css?v=5')) ?>">
-<script src="<?= e(url('assets/app.js?v=2')) ?>" defer></script>
+<link rel="stylesheet" href="<?= e(url('assets/style.css?v=9')) ?>">
+<script src="<?= e(url('assets/app.js?v=3')) ?>" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

@@ -10,7 +10,10 @@ page_header('User admin dashboard', 'admin/user-dashboard.php');
 ?>
 <div class="row" style="justify-content:space-between">
   <h1>User admin dashboard</h1>
-  <a class="button" href="<?= e(url('admin/users.php')) ?>">Manage users</a>
+  <div class="row no-print">
+    <button class="button secondary" type="button" data-print-page>Print dashboard</button>
+    <a class="button" href="<?= e(url('admin/users.php')) ?>">Manage users</a>
+  </div>
 </div>
 <p class="muted">Manage account records and review the current distribution of user roles.</p>
 

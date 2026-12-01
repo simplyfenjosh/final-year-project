@@ -9,7 +9,10 @@ $queuedEmails = (int)scalar("SELECT COUNT(*) FROM email_outbox WHERE status = 'q
 
 page_header('Technical admin dashboard', 'admin/technical.php');
 ?>
-<h1>Technical admin dashboard</h1>
+<div class="row" style="justify-content:space-between">
+  <h1>Technical admin dashboard</h1>
+  <button class="button secondary no-print" type="button" data-print-page>Print dashboard</button>
+</div>
 <p class="muted">Maintain the system configuration and the services that support case routing.</p>
 
 <div class="stats">

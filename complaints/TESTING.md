@@ -51,6 +51,10 @@ See the instructions at the top of `tests/e2e_test.py`. Run it on a fresh instal
 | TC-39 | Alerts | Open the Alerts page, press Mark all as read | Count drops to zero. Emails are listed in Admin > Emails | Passed |
 | TC-40 | Registration | Choose a department and office; try an office belonging to a different department | Matching department/office saved; mismatched selection rejected | Not run |
 | TC-41 | Admin | Add and edit departments and offices in Settings | Choices are available on registration and can be managed by admins | Not run |
+| TC-42 | Reports | Open the Vice Chancellor dashboard | Shows submissions for the last 14 days, cases by status, open cases by level, and office response metrics | Not run |
+| TC-43 | Reports | Select Print dashboard on each admin dashboard | Browser print dialog opens and includes dashboard content but not the print button | Not run |
+| TC-44 | Admin | Filter All cases, select Print all matching cases, then print | Print view includes every case matching the filters without filter controls or pagination | Not run |
+| TC-45 | Student | View cases closed after confirmation and cases auto-closed without a student reply | Status distinguishes “Closed — confirmed as solved” from “Closed — not confirmed as solved” | Not run |
 
 ## Accuracy of the AI
 

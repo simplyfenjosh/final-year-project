@@ -22,38 +22,16 @@ $avgRate  = scalar('SELECT AVG(rating) FROM cases WHERE rating IS NOT NULL');
 $noEsc    = (int)scalar('SELECT COUNT(*) FROM cases WHERE escalation_count = 0');
 $pctNoEsc = $total ? round($noEsc / $total * 100) : 0;
 $escEvents = (int)scalar("SELECT COUNT(*) FROM case_events WHERE event_type = 'ESCALATED'");
+$caseOverview = case_dashboard_data();
 
-$byStatus = [];
-foreach ($pdo->query('SELECT status, COUNT(*) n FROM cases GROUP BY status ORDER BY n DESC') as $r) {
-    $byStatus[] = [$r['status'], (int)$r['n'], $r['status'] === 'Closed' || $r['status'] === 'Resolved' ? 'good' : ''];
-}
 $byCat = [];
 foreach ($pdo->query('SELECT cat.name, COUNT(*) n FROM cases c JOIN categories cat ON cat.id = c.category_id GROUP BY cat.id, cat.name ORDER BY n DESC') as $r) {
     $byCat[] = [$r['name'], (int)$r['n']];
-}
-$byLevel = [];
-$lv = $pdo->query("SELECT current_level l, COUNT(*) n FROM cases WHERE $open GROUP BY current_level")->fetchAll(PDO::FETCH_KEY_PAIR);
-foreach (levels() as $n => $row) {
-    $byLevel[] = ['Level ' . $n . ': ' . $row['title'], (int)($lv[$n] ?? 0), $n >= 3 ? 'warn' : ''];
 }
 $missed = [];
 foreach ($pdo->query("SELECT from_level l, COUNT(*) n FROM case_events WHERE event_type = 'ESCALATED' GROUP BY from_level ORDER BY from_level") as $r) {
     $missed[] = ['Level ' . $r['l'] . ' missed a deadline', (int)$r['n'], 'warn'];
 }
-$days = [];
-$rows = $pdo->prepare('SELECT DATE(created_at) d, COUNT(*) n FROM cases WHERE created_at >= ? GROUP BY DATE(created_at)');
-$rows->execute([date('Y-m-d 00:00:00', strtotime('-13 days'))]);
-$map = $rows->fetchAll(PDO::FETCH_KEY_PAIR);
-for ($i = 13; $i >= 0; $i--) {
-    $d = date('Y-m-d', strtotime("-$i days"));
-    $days[] = [date('D j M', strtotime($d)), (int)($map[$d] ?? 0)];
-}
-$offices = $pdo->query(
-    'SELECT cat.department, COUNT(*) cases, SUM(c.escalation_count) escalations, SUM(c.alert_count) alerts,
-            AVG(TIMESTAMPDIFF(SECOND, c.created_at, c.first_response_at)) avg_first
-     FROM cases c JOIN categories cat ON cat.id = c.category_id
-     GROUP BY cat.department ORDER BY escalations DESC, avg_first DESC'
-)->fetchAll();
 $officers = $pdo->query(
     "SELECT u.full_name, u.officer_level, COUNT(*) missed
      FROM case_events e JOIN users u ON u.id = e.from_user
@@ -71,6 +49,7 @@ page_header($admin['role'] === 'operational_admin' ? 'Operational admin dashboar
 <div class="row" style="justify-content:space-between">
   <h1><?= $admin['role'] === 'operational_admin' ? 'Operational admin dashboard' : 'Admin dashboard' ?></h1>
   <div class="row no-print">
+    <button class="button secondary" type="button" data-print-page>Print dashboard</button>
     <form method="post" action="<?= e(url('admin/index.php')) ?>"><?= csrf_field() ?><button class="button secondary" type="submit">Run escalation check now</button></form>
     <a class="button" href="<?= e(url('admin/export.php')) ?>">Export all cases (CSV)</a>
   </div>
@@ -95,10 +74,9 @@ page_header($admin['role'] === 'operational_admin' ? 'Operational admin dashboar
   <div class="stat"><div class="figure"><?= $escEvents ?></div><div class="label">Automatic escalations so far</div></div>
 </div>
 
+<?php require __DIR__ . '/_case-overview.php'; ?>
+
 <div class="two-col">
-  <section class="panel"><h2>Submissions, last 14 days</h2><?= bars($days) ?></section>
-  <section class="panel"><h2>Cases by status</h2><?= bars($byStatus) ?></section>
-  <section class="panel"><h2>Open cases by level</h2><p class="muted small">Cases sitting at a high level show that lower levels are missing their deadlines.</p><?= bars($byLevel) ?></section>
   <section class="panel"><h2>Missed deadlines by level</h2><?= bars($missed) ?></section>
   <section class="panel"><h2>Cases by category</h2><?= bars($byCat) ?></section>
   <section class="panel"><h2>Officers who missed the most deadlines</h2>
@@ -108,18 +86,6 @@ page_header($admin['role'] === 'operational_admin' ? 'Operational admin dashboar
       </tbody></table></div>
     <?php endif; ?></section>
 </div>
-
-<section class="section-gap">
-  <h2>Which offices are slow?</h2>
-  <div class="table-wrap"><table>
-    <thead><tr><th>Office</th><th class="right">Cases</th><th class="right">Escalations</th><th class="right">Critical alerts</th><th class="right">Average first response</th></tr></thead>
-    <tbody>
-    <?php foreach ($offices as $o): ?>
-      <tr><td><?= e($o['department']) ?></td><td class="right"><?= (int)$o['cases'] ?></td><td class="right"><?= (int)$o['escalations'] ?></td>
-          <td class="right"><?= (int)$o['alerts'] ?></td><td class="right"><?= e(dur($o['avg_first'])) ?></td></tr>
-    <?php endforeach; ?>
-    </tbody></table></div>
-</section>
 
 <section class="section-gap">
   <h2>Critical cases that need senior attention</h2>

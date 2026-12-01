@@ -152,6 +152,14 @@
   }
 
   /* ---------- 4. Confirm dialogs ---------- */
+  document.addEventListener('click', function (event) {
+    var printButton = event.target.closest('[data-print-page]');
+    if (printButton) {
+      event.preventDefault();
+      window.print();
+    }
+  });
+
   document.addEventListener('submit', function (event) {
     var message = event.target.getAttribute('data-confirm');
     if (message && !window.confirm(message)) {

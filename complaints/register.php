@@ -93,16 +93,16 @@ page_header('Create account', 'register.php');
     <div class="field"><label for="reg_no" >Registration number </label>
       <input id="reg_no" name="reg_no" type="text" placeholder="2021-08-23245" value="<?= e($old['reg_no']) ?>"></div>
     <?php if ($departments): ?>
-    <div class="field"><label for="department_id">Department / school</label>
+    <div class="field"><label for="department_id">School</label>
       <select id="department_id" name="department_id" required>
-        <option value="">Choose your department or school</option>
+        <option value="">Choose your school</option>
         <?php foreach ($departments as $d): ?>
           <option value="<?= (int)$d['id'] ?>" <?= $old['department_id'] === (string)$d['id'] ? 'selected' : '' ?>><?= e($d['name']) ?></option>
         <?php endforeach; ?>
       </select></div>
-    <div class="field"><label for="office_id">Office</label>
+    <div class="field"><label for="office_id">Department</label>
       <select id="office_id" name="office_id" required>
-        <option value="">Choose your office</option>
+        <option value="">Choose your Department</option>
         <?php foreach ($offices as $o): ?>
           <option value="<?= (int)$o['id'] ?>" data-department="<?= (int)$o['department_id'] ?>" <?= $old['office_id'] === (string)$o['id'] ? 'selected' : '' ?>><?= e($o['name']) ?></option>
         <?php endforeach; ?>

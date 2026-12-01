@@ -4,11 +4,13 @@ require_role(['admin', 'operational_admin']);
 $pdo = db();
 
 [$where, $params] = case_filter_sql($_GET);
-$perPage = 20;
-$page    = max(1, (int)($_GET['page'] ?? 1));
+$printAll = ($_GET['print'] ?? '') === '1';
 $total   = (int)scalar("SELECT COUNT(*) FROM cases c WHERE $where", $params);
+$perPage = $printAll ? max(1, $total) : 20;
+$page    = max(1, (int)($_GET['page'] ?? 1));
 $pages   = max(1, (int)ceil($total / $perPage));
 $page    = min($page, $pages);
+$page    = $printAll ? 1 : $page;
 $offset  = ($page - 1) * $perPage;
 
 $st = $pdo->prepare(
@@ -22,16 +24,27 @@ $cats  = $pdo->query('SELECT id, name FROM categories ORDER BY name')->fetchAll(
 
 $query = $_GET;
 unset($query['page']);
+$printQuery = $query;
+unset($printQuery['print']);
+$printQs = http_build_query($printQuery);
 $qs = http_build_query($query);
 
 page_header('All cases', 'admin/cases.php');
 ?>
 <div class="row" style="justify-content:space-between">
   <h1>All cases</h1>
-  <a class="button secondary" href="<?= e(url('admin/export.php' . ($qs ? '?' . $qs : ''))) ?>">Export this list (CSV)</a>
+  <div class="row no-print">
+    <?php if ($printAll): ?>
+      <button class="button secondary" type="button" data-print-page>Print cases</button>
+    <?php else: ?>
+      <a class="button secondary" href="<?= e(url('admin/cases.php?' . ($printQs ? $printQs . '&' : '') . 'print=1')) ?>">Print all matching cases</a>
+    <?php endif; ?>
+    <a class="button secondary" href="<?= e(url('admin/export.php' . ($printQs ? '?' . $printQs : ''))) ?>">Export this list (CSV)</a>
+  </div>
 </div>
 
-<form class="filters" method="get" action="<?= e(url('admin/cases.php')) ?>">
+<?php if (!$printAll): ?>
+<form class="filters no-print" method="get" action="<?= e(url('admin/cases.php')) ?>">
   <div class="field"><label for="q">Search</label><input id="q" name="q" type="search" value="<?= e($_GET['q'] ?? '') ?>" placeholder="Reference or title"></div>
   <div class="field"><label for="status">Status</label>
     <select id="status" name="status"><option value="">Any</option><option value="open" <?= ($_GET['status'] ?? '') === 'open' ? 'selected' : '' ?>>Open (not resolved)</option>
@@ -48,6 +61,7 @@ page_header('All cases', 'admin/cases.php');
   <div class="field"><label class="check"><input type="checkbox" name="escalated" value="1" <?= ($_GET['escalated'] ?? '') === '1' ? 'checked' : '' ?>><span>Escalated only</span></label></div>
   <button class="button" type="submit">Filter</button>
 </form>
+<?php endif; ?>
 
 <p class="muted"><?= $total ?> case<?= $total === 1 ? '' : 's' ?> found.</p>
 <?php if (!$cases): ?>
@@ -66,12 +80,15 @@ page_header('All cases', 'admin/cases.php');
       </tr>
     <?php endforeach; ?>
     </tbody></table></div>
-  <?php if ($pages > 1): ?>
+  <?php if (!$printAll && $pages > 1): ?>
     <div class="pager">
       <?php if ($page > 1): ?><a class="button secondary small" href="<?= e(url('admin/cases.php?' . $qs . '&page=' . ($page - 1))) ?>">Previous</a><?php endif; ?>
       <span class="muted small">Page <?= $page ?> of <?= $pages ?></span>
       <?php if ($page < $pages): ?><a class="button secondary small" href="<?= e(url('admin/cases.php?' . $qs . '&page=' . ($page + 1))) ?>">Next</a><?php endif; ?>
     </div>
   <?php endif; ?>
+<?php endif; ?>
+<?php if ($printAll): ?>
+<script>window.addEventListener('load', function () { window.print(); });</script>
 <?php endif; ?>
 <?php page_footer();

@@ -32,11 +32,37 @@ page_header($case['reference'], '');
 <div class="case-page<?= $isDone ? ' is-done' : '' ?>">
 <div class="case-head">
   <h1 class="num" style="margin:0"><?= e($case['reference']) ?></h1>
-  <?= status_badge($case['status']) ?>
-  <?= $isOpen || $case['priority'] !== 'Normal' ? priority_badge($case['priority']) : '' ?>
-  <span class="badge prio-normal"><?= e(ucfirst($case['type'])) ?></span>
 </div>
 <p class="muted" style="font-size:1.1rem"><?= e($case['title']) ?></p>
+<section class="case-progress" aria-label="Case progress">
+  <div class="case-progress-row">
+    <strong>Case status</strong>
+    <?= submitter_case_status_badge($case) ?>
+  </div>
+  <div class="case-progress-row">
+    <strong>Escalation stage</strong>
+    <span>Level <?= (int)$case['current_level'] ?> — <?= e($levels[(int)$case['current_level']]['title'] ?? 'Current level') ?></span>
+    <?= priority_badge($case['priority']) ?>
+  </div>
+  <div class="case-progress-row">
+    <strong>Work stage</strong>
+    <span><?php
+      if ($case['status'] === 'Closed') {
+          echo $case['rating'] !== null ? 'Closed after you confirmed it was solved' : 'Closed without confirmation that it was solved';
+      } elseif ($case['status'] === 'Resolved') {
+          echo 'Resolved — awaiting your confirmation';
+      } elseif ($case['stage'] === 'response') {
+          echo 'Awaiting response';
+      } else {
+          echo 'Resolution in progress';
+      }
+    ?></span>
+  </div>
+  <div class="case-progress-row">
+    <strong>Type</strong>
+    <span><?= e(ucfirst($case['type'])) ?></span>
+  </div>
+</section>
 
 <div class="case-layout">
   <div>
